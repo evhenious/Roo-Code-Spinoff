@@ -1,6 +1,13 @@
 import { Anthropic } from "@anthropic-ai/sdk"
 
-import type { ClineAsk, ToolProgressStatus, ToolGroup, ToolName, GenerateImageParams } from "@roo-code/types"
+import type {
+  ClineAsk,
+  ToolProgressStatus,
+  ToolGroup,
+  ToolName,
+  GenerateImageParams,
+  TodoItemInput,
+} from "@roo-code/types"
 
 export type ToolResponse = string | Array<Anthropic.TextBlockParam | Anthropic.ImageBlockParam>
 
@@ -104,7 +111,7 @@ export type NativeToolArgs = {
   edit_file: { file_path: string; old_string: string; new_string: string; expected_replacements?: number }
   apply_patch: { patch: string }
   list_files: { path: string; recursive?: boolean }
-  spawn_subtask: { mode: string; message: string; todos?: string }
+  spawn_subtask: { mode: string; message: string; todos?: TodoItemInput[] | null }
   ask_followup_question: {
     question: string
     follow_up: Array<{ text: string; mode?: string }>
@@ -114,7 +121,7 @@ export type NativeToolArgs = {
   skill: { skill: string; args?: string }
   search_files: { path: string; regex: string; file_pattern?: string | null }
   switch_mode: { mode_slug: string; reason: string }
-  update_todo_list: { todos: string }
+  update_todo_list: { todos: TodoItemInput[] }
   use_mcp_tool: { server_name: string; tool_name: string; arguments?: Record<string, unknown> }
   write_to_file: { path: string; content: string }
   ast_grep: { query: string; path?: string; file_pattern?: string; lang?: string }

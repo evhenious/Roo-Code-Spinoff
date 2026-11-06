@@ -1,33 +1,28 @@
 import type OpenAI from "openai"
 
-const UPDATE_TODO_LIST_DESCRIPTION = `Manage a step-by-step task checklist. The system replaces the entire list on each call — always provide the complete, current state.
+const UPDATE_TODO_LIST_DESCRIPTION = `Track task progress by maintaining a step-by-step checklist.
 
-Format Rules:
-- Single-level markdown checklist only (no nesting, no subtasks)
-- One item per line, separated by literal newline characters (\n in JSON strings)
-- Status symbols: [ ] pending, [-] in progress, [x] completed
-- Items listed in execution order
+CRITICAL: Each call REPLACES the entire list. Always send the complete current state — never send only changed or new items.
 
-State Management:
-- Always include ALL items: completed, in-progress, and pending
-- Do not remove completed items unless explicitly instructed
+Rules:
+- Order items by execution sequence
+- At most one item may be "in_progress" at a time
+- Keep completed items in the list (do not remove them)
 - Add new items as they are discovered
-- Only mark [x] when an item is fully done
+- Mark "completed" only when fully done
 
-Examples:
-Initial: { "todos": "[ ] Analyze requirements\\n[ ] Design architecture\\n[ ] Implement core logic" }
-After first two done: { "todos": "[x] Analyze requirements\\n[x] Design architecture\\n[-] Implement core logic\\n[ ] Write tests" }
+Example:
+Call 1: {"todos": [{"content": "Analyze requirements", "status": "pending"}, {"content": "Design architecture", "status": "pending"}, {"content": "Implement core logic", "status": "pending"}]}
+Call 2: {"todos": [{"content": "Analyze requirements", "status": "completed"}, {"content": "Design architecture", "status": "in_progress"}, {"content": "Implement core logic", "status": "pending"}]}
 
 Use when:
 - The task has 2+ actionable steps
-- Progress needs to be tracked across turns
+- Progress needs tracking across turns
 - New subtasks emerge during execution
 
 Do not use when:
-- There is only a single, atomic action to perform
-- The response contains no actionable items`
-
-const TODOS_PARAMETER_DESCRIPTION = `Complete checklist as a single string. Each line is one item with status prefix ([ ], [-], [x]). Use \\n for newlines within the JSON string. Include all items — do not omit completed ones.`
+- Only a single atomic action is needed
+- No actionable items exist`
 
 export default {
   type: "function",
@@ -39,8 +34,17 @@ export default {
       type: "object",
       properties: {
         todos: {
-          type: "string",
-          description: TODOS_PARAMETER_DESCRIPTION,
+          type: "array",
+          description: `The checklist as a JSON array.`,
+          items: {
+            type: "object",
+            properties: {
+              content: { type: "string" },
+              status: { type: "string", enum: ["pending", "in_progress", "completed"] },
+            },
+            required: ["content", "status"],
+            additionalProperties: false,
+          },
         },
       },
       required: ["todos"],

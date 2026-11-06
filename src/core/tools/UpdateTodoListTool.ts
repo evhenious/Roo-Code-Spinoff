@@ -3,11 +3,11 @@ import { formatResponse } from "../prompts/responses"
 import { BaseTool, ToolCallbacks } from "./BaseTool"
 import type { ToolUse } from "../../shared/tools"
 import crypto from "crypto"
-import { TodoItem, TodoStatus, todoStatusSchema } from "@roo-code/types"
+import { TodoItem, TodoItemInput, TodoStatus, todoStatusSchema } from "@roo-code/types"
 import { getLatestTodo } from "../../shared/todo"
 
 interface UpdateTodoListParams {
-  todos: string
+  todos: TodoItemInput[]
 }
 
 let approvedTodoList: TodoItem[] | undefined = undefined
@@ -23,28 +23,19 @@ export class UpdateTodoListTool extends BaseTool<"update_todo_list"> {
 
       let todos: TodoItem[]
       try {
-        todos = parseMarkdownChecklist(todosRaw || "")
-      } catch {
+        todos = parseTodoInput(todosRaw)
+      } catch (e: any) {
         task.consecutiveMistakeCount++
         task.recordToolError("update_todo_list")
         task.didToolFailInCurrentTurn = true
-        pushToolResult(formatResponse.toolError("The todos parameter is not valid markdown checklist or JSON"))
-        return
-      }
-
-      const { valid, error } = validateTodos(todos)
-      if (!valid) {
-        task.consecutiveMistakeCount++
-        task.recordToolError("update_todo_list")
-        task.didToolFailInCurrentTurn = true
-        pushToolResult(formatResponse.toolError(error || "todos parameter validation failed"))
+        pushToolResult(formatResponse.toolError(e.message || "The todos parameter is not a valid array of todo items"))
         return
       }
 
       let normalizedTodos: TodoItem[] = todos.map((t) => ({
         id: t.id,
         content: t.content,
-        status: normalizeStatus(t.status),
+        status: t.status,
       }))
 
       const approvalMsg = JSON.stringify({
@@ -75,8 +66,7 @@ export class UpdateTodoListTool extends BaseTool<"update_todo_list"> {
       await setTodoListForTask(task, normalizedTodos)
 
       if (isTodoListChanged) {
-        const md = todoListToMarkdown(normalizedTodos)
-        pushToolResult(formatResponse.toolResult("User edits todo:\n\n" + md))
+        pushToolResult(formatResponse.toolResult("User edits todo:\n\n" + JSON.stringify(normalizedTodos, null, 2)))
       } else {
         pushToolResult(formatResponse.toolResult("Todo list updated successfully."))
       }
@@ -86,12 +76,12 @@ export class UpdateTodoListTool extends BaseTool<"update_todo_list"> {
   }
 
   override async handlePartial(task: Task, block: ToolUse<"update_todo_list">): Promise<void> {
-    const todosRaw = block.params.todos
+    const todosRaw = block.nativeArgs?.todos
 
-    // Parse the markdown checklist to maintain consistent format with execute()
+    // Parse the todo input to maintain consistent format with execute()
     let todos: TodoItem[]
     try {
-      todos = parseMarkdownChecklist(todosRaw || "")
+      todos = parseTodoInput(todosRaw ?? [])
     } catch {
       // If parsing fails during partial, send empty array
       todos = []
@@ -157,69 +147,35 @@ export function restoreTodoListForTask(cline: Task, todoList?: TodoItem[]) {
   cline.todoList = getLatestTodo(cline.clineMessages)
 }
 
-function todoListToMarkdown(todos: TodoItem[]): string {
-  return todos
-    .map((t) => {
-      let box = "[ ]"
-      if (t.status === "completed") box = "[x]"
-      else if (t.status === "in_progress") box = "[-]"
-      return `${box} ${t.content}`
-    })
-    .join("\n")
-}
-
-function normalizeStatus(status: string | undefined): TodoStatus {
-  if (status === "completed") return "completed"
-  if (status === "in_progress") return "in_progress"
-  return "pending"
-}
-
-export function parseMarkdownChecklist(md: string): TodoItem[] {
-  if (typeof md !== "string") return []
-
-  const lines = md
-    .replace(/\\n/g, "\n") // defensive fix for newline split for items
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-
-  const todos: TodoItem[] = []
-
-  for (const line of lines) {
-    const match = line.match(/^(?:-\s*)?\[\s*([ xX\-~])\s*\]\s+(.+)$/)
-    if (!match) continue
-
-    let status: TodoStatus = "pending"
-    if (match[1] === "x" || match[1] === "X") status = "completed"
-    else if (match[1] === "-" || match[1] === "~") status = "in_progress"
-    const id = crypto
-      .createHash("md5")
-      .update(match[2] + status)
-      .digest("hex")
-    todos.push({
-      id,
-      content: match[2],
-      status,
-    })
+export function parseTodoInput(todos: TodoItemInput[]): TodoItem[] {
+  if (!Array.isArray(todos)) {
+    throw new Error("todos must be an array")
   }
 
-  return todos
+  return todos.map((t, i) => {
+    if (!t || typeof t !== "object") {
+      throw new Error(`Item ${i + 1} is not an object`)
+    }
+    if (!t.content || typeof t.content !== "string") {
+      throw new Error(`Item ${i + 1} is missing content`)
+    }
+    if (!t.status || !todoStatusSchema.options.includes(t.status as TodoStatus)) {
+      throw new Error(`Item ${i + 1} has invalid status`)
+    }
+    const id = crypto
+      .createHash("md5")
+      .update(t.content + t.status)
+      .digest("hex")
+    return {
+      id,
+      content: t.content,
+      status: t.status,
+    }
+  })
 }
 
 export function setPendingTodoList(todos: TodoItem[]) {
   approvedTodoList = todos
-}
-
-function validateTodos(todos: any[]): { valid: boolean; error?: string } {
-  if (!Array.isArray(todos)) return { valid: false, error: "todos must be an array" }
-  for (const [i, t] of todos.entries()) {
-    if (!t || typeof t !== "object") return { valid: false, error: `Item ${i + 1} is not an object` }
-    if (!t.id || typeof t.id !== "string") return { valid: false, error: `Item ${i + 1} is missing id` }
-    if (!t.content || typeof t.content !== "string") return { valid: false, error: `Item ${i + 1} is missing content` }
-    if (t.status && !todoStatusSchema.options.includes(t.status as TodoStatus))
-      return { valid: false, error: `Item ${i + 1} has invalid status` }
-  }
-  return { valid: true }
 }
 
 export const updateTodoListTool = new UpdateTodoListTool()

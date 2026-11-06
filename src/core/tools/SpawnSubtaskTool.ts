@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
 
-import { TodoItem } from "@roo-code/types"
+import { TodoItem, TodoItemInput } from "@roo-code/types"
 
 import { getModeBySlug } from "../../shared/modes"
 import { Package } from "../../shared/package"
@@ -8,12 +8,12 @@ import type { ToolUse } from "../../shared/tools"
 import { formatResponse } from "../prompts/responses"
 import type { Task } from "../task/Task"
 import { BaseTool, ToolCallbacks } from "./BaseTool"
-import { parseMarkdownChecklist } from "./UpdateTodoListTool"
+import { parseTodoInput } from "./UpdateTodoListTool"
 
 interface NewTaskParams {
   mode: string
   message: string
-  todos?: string
+  todos?: TodoItemInput[] | null
 }
 
 export class SpawnSubtaskTool extends BaseTool<"spawn_subtask"> {
@@ -67,14 +67,14 @@ export class SpawnSubtaskTool extends BaseTool<"spawn_subtask"> {
 
       // Parse todos if provided, otherwise use empty array
       let todoItems: TodoItem[] = []
-      if (todos) {
+      if (todos && todos.length > 0) {
         try {
-          todoItems = parseMarkdownChecklist(todos)
-        } catch (error) {
+          todoItems = parseTodoInput(todos)
+        } catch (error: any) {
           task.consecutiveMistakeCount++
           task.recordToolError("spawn_subtask")
           task.didToolFailInCurrentTurn = true
-          pushToolResult(formatResponse.toolError("Invalid todos format: must be a markdown checklist"))
+          pushToolResult(formatResponse.toolError(`Invalid todos format: ${error.message}`))
           return
         }
       }
@@ -126,13 +126,13 @@ export class SpawnSubtaskTool extends BaseTool<"spawn_subtask"> {
   override async handlePartial(task: Task, block: ToolUse<"spawn_subtask">): Promise<void> {
     const mode: string | undefined = block.params.mode
     const message: string | undefined = block.params.message
-    const todos: string | undefined = block.params.todos
+    const todos: TodoItemInput[] | null | undefined = block.nativeArgs?.todos
 
     const partialMessage = JSON.stringify({
       tool: "newTask",
       mode: mode ?? "",
       content: message ?? "",
-      todos: todos,
+      todos: todos ?? [],
     })
 
     await task.ask("tool", partialMessage, block.partial).catch(() => {})

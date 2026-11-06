@@ -8,7 +8,7 @@ const MODE_PARAMETER_DESCRIPTION = `Slug of the mode to run the subtask in (e.g.
 
 const MESSAGE_PARAMETER_DESCRIPTION = `Detailed instructions and context for the subtask. Include a link to the implementation plan *.md file if one was created.`
 
-const TODOS_PARAMETER_DESCRIPTION = `Initial todo list written as a markdown checklist. Required when the task involves multiple steps or the target workspace mandates them. Omit (null) for simple single-step tasks.`
+const TODOS_PARAMETER_DESCRIPTION = `Initial todo list as a JSON array of items with "content" and "status" fields. Required when the task involves multiple steps or the target workspace mandates them. Omit (null) for simple single-step tasks.`
 
 export default {
   type: "function",
@@ -28,8 +28,17 @@ export default {
           description: MESSAGE_PARAMETER_DESCRIPTION,
         },
         todos: {
-          type: ["string", "null"],
+          type: ["array", "null"],
           description: TODOS_PARAMETER_DESCRIPTION,
+          items: {
+            type: "object",
+            properties: {
+              content: { type: "string" },
+              status: { type: "string", enum: ["pending", "in_progress", "completed"] },
+            },
+            required: ["content", "status"],
+            additionalProperties: false,
+          },
         },
       },
       required: ["mode", "message", "todos"],

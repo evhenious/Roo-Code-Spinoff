@@ -34,29 +34,13 @@ vi.mock("../../prompts/responses", () => ({
 }))
 
 vi.mock("../updateTodoListTool", () => ({
-  parseMarkdownChecklist: vi.fn((md: string) => {
-    // Simple mock implementation
-    const lines = md.split("\n").filter((line) => line.trim())
-    return lines.map((line, index) => {
-      let status = "pending"
-      let content = line
-
-      if (line.includes("[x]") || line.includes("[X]")) {
-        status = "completed"
-        content = line.replace(/^\[x\]\s*/i, "")
-      } else if (line.includes("[-]") || line.includes("[~]")) {
-        status = "in_progress"
-        content = line.replace(/^\[-\]\s*/, "").replace(/^\[~\]\s*/, "")
-      } else {
-        content = line.replace(/^\[\s*\]\s*/, "")
-      }
-
-      return {
-        id: `todo-${index}`,
-        content,
-        status,
-      }
-    })
+  parseTodoInput: vi.fn((todos: any[]) => {
+    // Simple mock implementation for JSON array input
+    return todos.map((item, index) => ({
+      id: `todo-${index}`,
+      content: item.content,
+      status: item.status,
+    }))
   }),
 }))
 
@@ -119,7 +103,7 @@ const withNativeArgs = (block: ToolUse<"spawn_subtask">): ToolUse<"spawn_subtask
   nativeArgs: {
     mode: block.params.mode,
     message: block.params.message,
-    todos: block.params.todos,
+    todos: (block.params.todos as any) ?? null,
   } as unknown as NativeToolArgs["spawn_subtask"],
 })
 
@@ -150,7 +134,10 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "Review this: \\\\@file1.txt and also \\\\\\\\@file2.txt", // Input with \\@ and \\\\@
-        todos: "[ ] First task\n[ ] Second task",
+        todos: [
+          { content: "First task", status: "pending" },
+          { content: "Second task", status: "pending" },
+        ] as any,
       },
       partial: false,
     }
@@ -185,7 +172,7 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "This is already unescaped: \\@file1.txt",
-        todos: "[ ] Test todo",
+        todos: [{ content: "Test todo", status: "pending" }] as any,
       },
       partial: false,
     }
@@ -210,7 +197,7 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "A normal mention @file1.txt",
-        todos: "[ ] Test todo",
+        todos: [{ content: "Test todo", status: "pending" }] as any,
       },
       partial: false,
     }
@@ -235,7 +222,7 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "Mix: @file0.txt, \\@file1.txt, \\\\@file2.txt, \\\\\\\\@file3.txt",
-        todos: "[ ] Test todo",
+        todos: [{ content: "Test todo", status: "pending" }] as any,
       },
       partial: false,
     }
@@ -290,7 +277,10 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "Test message with todos",
-        todos: "[ ] First task\n[ ] Second task",
+        todos: [
+          { content: "First task", status: "pending" },
+          { content: "Second task", status: "pending" },
+        ] as any,
       },
       partial: false,
     }
@@ -321,7 +311,7 @@ describe("newTaskTool", () => {
       params: {
         // mode missing
         message: "Test message",
-        todos: "[ ] Test todo",
+        todos: [{ content: "Test todo", status: "pending" }] as any,
       },
       partial: false,
     }
@@ -344,7 +334,7 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         // message missing
-        todos: "[ ] Test todo",
+        todos: [{ content: "Test todo", status: "pending" }] as any,
       },
       partial: false,
     }
@@ -367,7 +357,11 @@ describe("newTaskTool", () => {
       params: {
         mode: "code",
         message: "Test message",
-        todos: "[ ] Pending task\n[x] Completed task\n[-] In progress task",
+        todos: [
+          { content: "Pending task", status: "pending" },
+          { content: "Completed task", status: "completed" },
+          { content: "In progress task", status: "in_progress" },
+        ] as any,
       },
       partial: false,
     }
@@ -473,7 +467,10 @@ describe("newTaskTool", () => {
         params: {
           mode: "code",
           message: "Test message",
-          todos: "[ ] First task\n[ ] Second task",
+          todos: [
+            { content: "First task", status: "pending" },
+            { content: "Second task", status: "pending" },
+          ] as any,
         },
         partial: false,
       }
@@ -502,7 +499,7 @@ describe("newTaskTool", () => {
       expect(mockPushToolResult).toHaveBeenCalledWith(expect.stringContaining("Delegated to child task"))
     })
 
-    it("should work with empty todos string when VSCode setting is enabled", async () => {
+    it("should work with empty todos array when VSCode setting is enabled", async () => {
       // Enable VSCode setting
       const mockGet = vi.fn().mockReturnValue(true)
       vi.mocked(vscode.workspace.getConfiguration).mockReturnValue({
@@ -515,7 +512,7 @@ describe("newTaskTool", () => {
         params: {
           mode: "code",
           message: "Test message",
-          todos: "", // Empty string should be accepted
+          todos: [] as any, // Empty array should be accepted
         },
         partial: false,
       }
@@ -526,7 +523,7 @@ describe("newTaskTool", () => {
         pushToolResult: mockPushToolResult,
       })
 
-      // Should NOT error when todos is empty string and setting is enabled
+      // Should NOT error when todos is empty array and setting is enabled
       expect(mockSayAndCreateMissingParamError).not.toHaveBeenCalledWith("spawn_subtask", "todos")
       expect(mockCline.consecutiveMistakeCount).toBe(0)
 
