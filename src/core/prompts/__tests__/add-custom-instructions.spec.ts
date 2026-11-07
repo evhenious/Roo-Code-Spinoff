@@ -196,26 +196,6 @@ describe("addCustomInstructions", () => {
     vi.clearAllMocks()
   })
 
-  it("should generate correct prompt for architect mode", async () => {
-    const prompt = await SYSTEM_PROMPT(
-      mockContext,
-      "/test/path",
-      // false, // supportsImages
-      undefined, // mcpHub
-      // undefined, // diffStrategy
-      "architect", // mode
-      undefined, // customModePrompts
-      undefined, // customModes
-      undefined, // globalCustomInstructions
-      // undefined, // experiments
-      undefined, // language
-      undefined, // rooIgnoreInstructions
-      undefined, // partialReadsEnabled
-    )
-
-    expect(prompt).toMatchFileSnapshot("./__snapshots__/add-custom-instructions/architect-mode-prompt.snap")
-  })
-
   it("should generate correct prompt for ask mode", async () => {
     const prompt = await SYSTEM_PROMPT(
       mockContext,
@@ -267,11 +247,6 @@ describe("addCustomInstructions", () => {
   it("should prioritize mode-specific rules for ask mode", async () => {
     const instructions = await addCustomInstructions("", "", "/test/path", modes[2].slug)
     expect(instructions).toMatchFileSnapshot("./__snapshots__/add-custom-instructions/ask-mode-rules.snap")
-  })
-
-  it("should prioritize mode-specific rules for architect mode", async () => {
-    const instructions = await addCustomInstructions("", "", "/test/path", modes[1].slug)
-    expect(instructions).toMatchFileSnapshot("./__snapshots__/add-custom-instructions/architect-mode-rules.snap")
   })
 
   it("should prioritize mode-specific rules for test engineer mode", async () => {

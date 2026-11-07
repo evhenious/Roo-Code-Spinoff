@@ -20,7 +20,6 @@
 Roo Code adapts to how you work:
 
 - Code Mode: everyday coding, edits, and file ops
-- Architect Mode: plan systems, specs, and migrations
 - Ask Mode: fast answers, explanations, and docs
 - Custom Modes: build specialized modes for your team or workflow
 

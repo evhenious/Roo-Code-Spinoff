@@ -65,25 +65,6 @@ describe("roomodes JSON schema", () => {
     expect(valid).toBe(true)
   })
 
-  it("should accept the built-in architect mode with tuple-style edit group", () => {
-    const config = {
-      customModes: [
-        {
-          slug: "architect",
-          name: "Architect",
-          roleDefinition: "You are an experienced technical leader.",
-          description: "Plan and design before implementation",
-          groups: ["read", ["edit", { fileRegex: "\\.md$", description: "Markdown files only" }], "mcp"],
-          source: "project",
-        },
-      ],
-    }
-
-    const valid = validate(config)
-    expect(validate.errors).toBeNull()
-    expect(valid).toBe(true)
-  })
-
   it("should accept a tuple group entry with only fileRegex", () => {
     const config = {
       customModes: [

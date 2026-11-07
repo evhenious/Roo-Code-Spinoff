@@ -1,17 +1,17 @@
 import { Command } from "./commands"
 
 interface BuiltInCommandDefinition {
-	name: string
-	description: string
-	argumentHint?: string
-	content: string
+  name: string
+  description: string
+  argumentHint?: string
+  content: string
 }
 
 const BUILT_IN_COMMANDS: Record<string, BuiltInCommandDefinition> = {
-	init: {
-		name: "init",
-		description: "Analyze codebase and create concise AGENTS.md files for AI assistants",
-		content: `<task>
+  init: {
+    name: "init",
+    description: "Analyze codebase and create concise AGENTS.md files for AI assistants",
+    content: `<task>
 Please analyze this codebase and create an AGENTS.md file containing:
 1. Build/lint/test commands - especially for running a single test
 2. Code style guidelines including imports, formatting, types, naming conventions, error handling, etc.
@@ -43,9 +43,7 @@ Please analyze this codebase and create an AGENTS.md file containing:
        CRITICAL - Check these EXACT paths IN THE PROJECT ROOT:
        - AGENTS.md (in project root directory)
        - .roo/rules-code/AGENTS.md (relative to project root)
-       - .roo/rules-debug/AGENTS.md (relative to project root)
        - .roo/rules-ask/AGENTS.md (relative to project root)
-       - .roo/rules-architect/AGENTS.md (relative to project root)
        
        IMPORTANT: All paths are relative to the project/workspace root, NOT system root!
        
@@ -108,9 +106,7 @@ Please analyze this codebase and create an AGENTS.md file containing:
      CRITICAL - First check for existing AGENTS.md files at these EXACT locations IN PROJECT ROOT:
      - AGENTS.md (in project/workspace root)
      - .roo/rules-code/AGENTS.md (relative to project root)
-     - .roo/rules-debug/AGENTS.md (relative to project root)
      - .roo/rules-ask/AGENTS.md (relative to project root)
-     - .roo/rules-architect/AGENTS.md (relative to project root)
      
      IMPORTANT: The .roo folder should be created in the PROJECT ROOT, not system root!
      
@@ -171,9 +167,7 @@ Please analyze this codebase and create an AGENTS.md file containing:
     
     CRITICAL: For each of these paths (RELATIVE TO PROJECT ROOT), check if the file exists FIRST:
     - .roo/rules-code/AGENTS.md (create .roo in project root, not system root!)
-    - .roo/rules-debug/AGENTS.md (relative to project root)
     - .roo/rules-ask/AGENTS.md (relative to project root)
-    - .roo/rules-architect/AGENTS.md (relative to project root)
     
     IMPORTANT: The .roo directory must be created in the current project/workspace root directory,
     NOT at the system root (/) or home directory. All paths are relative to where the project is located.
@@ -193,12 +187,8 @@ Please analyze this codebase and create an AGENTS.md file containing:
     ├── .roo/                        # IN PROJECT ROOT, NOT SYSTEM ROOT!
     │   ├── rules-code/
     │   │   └── AGENTS.md           # Code mode specific instructions
-    │   ├── rules-debug/
-    │   │   └── AGENTS.md           # Debug mode specific instructions
     │   ├── rules-ask/
     │   │   └── AGENTS.md           # Ask mode specific instructions
-    │   └── rules-architect/
-    │       └── AGENTS.md           # Architect mode specific instructions
     ├── src/
     ├── package.json
     └── ... other project files
@@ -220,22 +210,6 @@ Please analyze this codebase and create an AGENTS.md file containing:
     - Test files must be in same directory as source for vitest to work (not in separate test folder)
     \`\`\`
     
-    .roo/rules-debug/AGENTS.md - ONLY non-obvious debugging discoveries:
-    - Hidden log locations not mentioned in docs
-    - Non-standard debugging tools or flags
-    - Gotchas that cause silent failures
-    - Required environment variables for debugging
-    
-    Example of non-obvious debug rules worth documenting:
-    \`\`\`
-    # Project Debug Rules (Non-Obvious Only)
-    - Webview dev tools accessed via Command Palette > "Developer: Open Webview Developer Tools" (not F12)
-    - IPC messages fail silently if not wrapped in try/catch in packages/ipc/src/
-    - Production builds require NODE_ENV=production or certain features break without error
-    - Database migrations must run from packages/evals/ directory, not root
-    - Extension logs only visible in "Extension Host" output channel, not Debug Console
-    \`\`\`
-    
     .roo/rules-ask/AGENTS.md - ONLY non-obvious documentation context:
     - Hidden or misnamed documentation
     - Counterintuitive code organization
@@ -250,22 +224,6 @@ Please analyze this codebase and create an AGENTS.md file containing:
     - UI runs in VSCode webview with restrictions (no localStorage, limited APIs)
     - Package.json scripts must be run from specific directories, not root
     - Locales in root are for extension, webview-ui/src/i18n for UI (two separate systems)
-    \`\`\`
-    
-    .roo/rules-architect/AGENTS.md - ONLY non-obvious architectural constraints:
-    - Hidden coupling between components
-    - Undocumented architectural decisions
-    - Non-standard patterns that must be followed
-    - Performance bottlenecks discovered through investigation
-    
-    Example of non-obvious architecture rules worth documenting:
-    \`\`\`
-    # Project Architecture Rules (Non-Obvious Only)
-    - Providers MUST be stateless - hidden caching layer assumes this
-    - Webview and extension communicate through specific IPC channel patterns only
-    - Database migrations cannot be rolled back - forward-only by design
-    - React hooks required because external state libraries break webview isolation
-    - Monorepo packages have circular dependency on types package (intentional)
     \`\`\`
   </mode_specific_files>
 </output_structure>
@@ -283,43 +241,43 @@ Please analyze this codebase and create an AGENTS.md file containing:
 </quality_criteria>
 
 Remember: The goal is to create documentation that enables AI assistants to be immediately productive in this codebase, focusing on project-specific knowledge that isn't obvious from the code structure alone.`,
-	},
+  },
 }
 
 /**
  * Get all built-in commands as Command objects
  */
 export async function getBuiltInCommands(): Promise<Command[]> {
-	return Object.values(BUILT_IN_COMMANDS).map((cmd) => ({
-		name: cmd.name,
-		content: cmd.content,
-		source: "built-in" as const,
-		filePath: `<built-in:${cmd.name}>`,
-		description: cmd.description,
-		argumentHint: cmd.argumentHint,
-	}))
+  return Object.values(BUILT_IN_COMMANDS).map((cmd) => ({
+    name: cmd.name,
+    content: cmd.content,
+    source: "built-in" as const,
+    filePath: `<built-in:${cmd.name}>`,
+    description: cmd.description,
+    argumentHint: cmd.argumentHint,
+  }))
 }
 
 /**
  * Get a specific built-in command by name
  */
 export async function getBuiltInCommand(name: string): Promise<Command | undefined> {
-	const cmd = BUILT_IN_COMMANDS[name]
-	if (!cmd) return undefined
+  const cmd = BUILT_IN_COMMANDS[name]
+  if (!cmd) return undefined
 
-	return {
-		name: cmd.name,
-		content: cmd.content,
-		source: "built-in" as const,
-		filePath: `<built-in:${name}>`,
-		description: cmd.description,
-		argumentHint: cmd.argumentHint,
-	}
+  return {
+    name: cmd.name,
+    content: cmd.content,
+    source: "built-in" as const,
+    filePath: `<built-in:${name}>`,
+    description: cmd.description,
+    argumentHint: cmd.argumentHint,
+  }
 }
 
 /**
  * Get names of all built-in commands
  */
 export async function getBuiltInCommandNames(): Promise<string[]> {
-	return Object.keys(BUILT_IN_COMMANDS)
+  return Object.keys(BUILT_IN_COMMANDS)
 }

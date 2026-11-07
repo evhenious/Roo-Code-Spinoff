@@ -248,7 +248,6 @@ describe("ProviderSettingsManager", () => {
         },
         modeApiConfigs: {
           code: "default",
-          architect: "default",
           ask: "default",
         },
         migrations: {
@@ -271,7 +270,6 @@ describe("ProviderSettingsManager", () => {
         apiConfigs: {},
         modeApiConfigs: {
           code: "default",
-          architect: "default",
           ask: "default",
         },
         migrations: {
@@ -304,7 +302,6 @@ describe("ProviderSettingsManager", () => {
           },
           modeApiConfigs: {
             code: "default",
-            architect: "default",
             ask: "default",
           },
         }),
@@ -333,7 +330,6 @@ describe("ProviderSettingsManager", () => {
         },
         modeApiConfigs: {
           code: "default",
-          architect: "default",
           ask: "default",
         },
       }
@@ -351,7 +347,6 @@ describe("ProviderSettingsManager", () => {
           },
           modeApiConfigs: {
             code: "default",
-            architect: "default",
             ask: "default",
           },
         }),
@@ -383,7 +378,6 @@ describe("ProviderSettingsManager", () => {
         },
         modeApiConfigs: {
           code: "default",
-          architect: "default",
           ask: "default",
         },
       }
