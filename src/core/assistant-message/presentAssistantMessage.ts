@@ -131,7 +131,7 @@ export async function presentAssistantMessage(taskInstance: Task) {
     if (taskInstance.currentStreamingContentIndex < taskInstance.assistantMessageContent.length) {
       // There are already more content blocks to stream, so we'll call
       // this function ourselves.
-      presentAssistantMessage(taskInstance)
+      await presentAssistantMessage(taskInstance)
       return
     } else {
       // CRITICAL FIX: If we're out of bounds and the stream is complete, set userMessageContentReady
@@ -144,6 +144,6 @@ export async function presentAssistantMessage(taskInstance: Task) {
 
   // Block is partial, but the read stream may have finished.
   if (taskInstance.presentAssistantMessageHasPendingUpdates) {
-    presentAssistantMessage(taskInstance)
+    await presentAssistantMessage(taskInstance)
   }
 }
