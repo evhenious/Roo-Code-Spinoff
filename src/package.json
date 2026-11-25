@@ -470,7 +470,7 @@
     "@types/proper-lockfile": "^4.1.4",
     "@types/ps-tree": "^1.1.6",
     "@types/shell-quote": "^1.7.5",
-    "@types/vscode": "^1.116.0",
+    "@types/vscode": "^1.143.0",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "3.9.1",
     "ai": "^6.0.75",
