@@ -1,89 +1,120 @@
-import ExcelJS from "exceljs"
+import type { Cell } from "@office-kit/xlsx/cell"
+import {
+  cellValueAsString,
+  getCachedFormulaValue,
+  isErrorValue,
+  isFormulaValue,
+  isRichTextValue,
+  richTextToString,
+} from "@office-kit/xlsx/cell"
+import { loadWorkbook } from "@office-kit/xlsx/io"
+import { fromFile } from "@office-kit/xlsx/node"
+import type { Workbook } from "@office-kit/xlsx/workbook"
+import type { Worksheet } from "@office-kit/xlsx/worksheet"
+import { iterRows } from "@office-kit/xlsx/worksheet"
 
 const ROW_LIMIT = 50000
 
-function formatCellValue(cell: ExcelJS.Cell): string {
-	const value = cell.value
-	if (value === null || value === undefined) {
-		return ""
-	}
-
-	// Handle error values (#DIV/0!, #N/A, etc.)
-	if (typeof value === "object" && "error" in value) {
-		return `[Error: ${value.error}]`
-	}
-
-	// Handle dates - ExcelJS can parse them as Date objects
-	if (value instanceof Date) {
-		return value.toISOString().split("T")[0]
-	}
-
-	// Handle rich text
-	if (typeof value === "object" && "richText" in value) {
-		return value.richText.map((rt) => rt.text).join("")
-	}
-
-	// Handle hyperlinks
-	if (typeof value === "object" && "text" in value && "hyperlink" in value) {
-		return `${value.text} (${value.hyperlink})`
-	}
-
-	// Handle formulas - get the calculated result
-	if (typeof value === "object" && "formula" in value) {
-		if ("result" in value && value.result !== undefined && value.result !== null) {
-			return value.result.toString()
-		} else {
-			return `[Formula: ${value.formula}]`
-		}
-	}
-
-	return value.toString()
+function colToLetter(col: number): string {
+  let result = ""
+  let c = col
+  while (c > 0) {
+    c--
+    result = String.fromCharCode(65 + (c % 26)) + result
+    c = Math.floor(c / 26)
+  }
+  return result
 }
 
-export async function extractTextFromXLSX(filePathOrWorkbook: string | ExcelJS.Workbook): Promise<string> {
-	let workbook: ExcelJS.Workbook
-	let excelText = ""
+function formatCellValue(cell: Cell | undefined, ws: Worksheet): string {
+  if (!cell) return ""
 
-	if (typeof filePathOrWorkbook === "string") {
-		workbook = new ExcelJS.Workbook()
-		await workbook.xlsx.readFile(filePathOrWorkbook)
-	} else {
-		workbook = filePathOrWorkbook
-	}
+  const value = cell.value
+  if (value === null) return ""
 
-	workbook.eachSheet((worksheet, sheetId) => {
-		if (worksheet.state === "hidden" || worksheet.state === "veryHidden") {
-			return
-		}
+  // Handle error values (#DIV/0!, #N/A, etc.)
+  if (isErrorValue(value)) {
+    return `[Error: ${value.code}]`
+  }
 
-		excelText += `--- Sheet: ${worksheet.name} ---\n`
+  // Handle dates
+  if (value instanceof Date) {
+    return value.toISOString().split("T")[0]
+  }
 
-		worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
-			if (rowNumber > ROW_LIMIT) {
-				excelText += `[... truncated at row ${rowNumber} ...]\n`
-				return false
-			}
+  // Handle rich text
+  if (isRichTextValue(value)) {
+    return richTextToString(value.runs)
+  }
 
-			const rowTexts: string[] = []
-			let hasContent = false
+  // Handle formulas - get the cached result
+  if (isFormulaValue(value)) {
+    const cached = getCachedFormulaValue(cell)
+    if (cached !== undefined && cached !== null) {
+      return cached.toString()
+    }
+    return `[Formula: ${value.formula}]`
+  }
 
-			row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-				const cellText = formatCellValue(cell)
-				if (cellText.trim()) {
-					hasContent = true
-				}
-				rowTexts.push(cellText)
-			})
+  // Handle hyperlinks (look up worksheet-level hyperlink list by cell ref)
+  const ref = `${colToLetter(cell.col)}${cell.row}`
+  const hyperlink = ws.hyperlinks.find((h) => h.ref === ref)
+  if (hyperlink?.target) {
+    const text = cellValueAsString(value)
+    return `${text} (${hyperlink.target})`
+  }
 
-			if (hasContent) {
-				excelText += rowTexts.join("\t") + "\n"
-			}
+  return cellValueAsString(value)
+}
 
-			return true
-		})
+export async function extractTextFromXLSX(filePathOrWorkbook: string | Workbook): Promise<string> {
+  let workbook: Workbook
 
-		excelText += "\n"
-	})
+  if (typeof filePathOrWorkbook === "string") {
+    workbook = await loadWorkbook(fromFile(filePathOrWorkbook))
+  } else {
+    workbook = filePathOrWorkbook
+  }
 
-	return excelText.trim()
+  let excelText = ""
+
+  for (const sheetRef of workbook.sheets) {
+    // Skip chartsheets and hidden sheets
+    if (sheetRef.kind !== "worksheet") continue
+    if (sheetRef.state !== "visible") continue
+
+    const worksheet = sheetRef.sheet
+    excelText += `--- Sheet: ${worksheet.title} ---\n`
+
+    let rowNumber = 0
+    for (const row of iterRows(worksheet)) {
+      rowNumber++
+      if (rowNumber > ROW_LIMIT) {
+        excelText += `[... truncated at row ${rowNumber} ...]\n`
+        break
+      }
+
+      // Skip entirely empty rows (matches ExcelJS includeEmpty: false)
+      if (row.every((c) => c === undefined)) continue
+
+      const rowTexts: string[] = []
+      let hasContent = false
+
+      for (const cell of row) {
+        const cellText = formatCellValue(cell, worksheet)
+        if (cellText.trim()) {
+          hasContent = true
+        }
+        rowTexts.push(cellText)
+      }
+
+      if (hasContent) {
+        excelText += rowTexts.join("\t") + "\n"
+      }
+    }
+
+    excelText += "\n"
+  }
+
+  return excelText.trim()
 }
