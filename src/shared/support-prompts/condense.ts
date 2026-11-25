@@ -20,7 +20,6 @@ If section 8 has active work, include a direct quote from the most recent conver
 
 Format your response as:
 
-<summary>
 1. Primary Request and Intent:
    [content]
 
@@ -55,7 +54,6 @@ Format your response as:
 
 9. Optional Next Step:
     [content]
-</summary>
 
 Note: <command> blocks from the original task are handled separately and should NOT be included in your summary.
 `
