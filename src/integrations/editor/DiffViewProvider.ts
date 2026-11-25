@@ -1,17 +1,17 @@
-import * as vscode from "vscode"
-import * as path from "path"
-import * as fs from "fs/promises"
-import * as diff from "diff"
-import { stripBom } from "strip-bom"
 import { type ClineSayTool, DEFAULT_WRITE_DELAY_MS } from "@roo-code/types"
+import { diffLines } from "diff"
+import * as fs from "fs/promises"
+import * as path from "path"
+import { stripBom } from "strip-bom"
+import * as vscode from "vscode"
 
 import { delay } from "../../utilities/delay"
 
+import { formatResponse } from "../../core/prompts/responses"
+import { Task } from "../../core/task/Task"
 import { createDirectoriesForFile } from "../../utils/fs"
 import { arePathsEqual, getReadablePath } from "../../utils/path"
-import { formatResponse } from "../../core/prompts/responses"
 import { diagnosticsToProblemsString, getNewDiagnostics } from "../diagnostics"
-import { Task } from "../../core/task/Task"
 
 import { DecorationController } from "./DecorationController"
 
@@ -580,7 +580,7 @@ export class DiffViewProvider {
     }
 
     const currentContent = this.activeDiffEditor.document.getText()
-    const diffs = diff.diffLines(this.originalContent || "", currentContent)
+    const diffs = diffLines(this.originalContent || "", currentContent)
 
     let lineCount = 0
 

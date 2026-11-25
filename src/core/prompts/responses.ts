@@ -1,7 +1,7 @@
 import { Anthropic } from "@anthropic-ai/sdk"
+import { createPatch } from "diff"
 import * as path from "path"
-import * as diff from "diff"
-import { RooIgnoreController, LOCK_TEXT_SYMBOL } from "../ignore/RooIgnoreController"
+import { LOCK_TEXT_SYMBOL, RooIgnoreController } from "../ignore/RooIgnoreController"
 import { RooProtectedController } from "../protect/RooProtectedController"
 
 export const formatResponse = {
@@ -188,7 +188,7 @@ export const formatResponse = {
 
   createPrettyPatch: (filename = "file", oldStr?: string, newStr?: string) => {
     // strings cannot be undefined or diff throws exception
-    const patch = diff.createPatch(filename.toPosix(), oldStr || "", newStr || "", undefined, undefined, {
+    const patch = createPatch(filename.toPosix(), oldStr || "", newStr || "", undefined, undefined, {
       context: 3,
     })
     const lines = patch.split("\n")
