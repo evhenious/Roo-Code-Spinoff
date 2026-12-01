@@ -1816,12 +1816,15 @@ export class Task extends EventEmitter<TaskEvents> implements TaskLike {
           lastMessage.partial = false
           lastMessage.progressStatus = progressStatus
 
-          // Instead of streaming partialMessage events, we do a save
-          // and post like normal to persist to disk.
-          await this.saveClineMessages()
-
           // More performant than an entire `postStateToWebview`.
+          // Post the final text to the webview first so the UI is unblocked
+          // immediately, rather than waiting on the disk I/O below.
           this.updateClineMessage(lastMessage)
+
+          // Instead of streaming partialMessage events, we do a save
+          // like normal to persist to disk. This runs after the webview
+          // update so it doesn't block the stream loop.
+          await this.saveClineMessages()
         } else {
           // This is a new and complete message, so add it like normal.
           const sayTs = Date.now()
