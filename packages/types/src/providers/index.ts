@@ -11,7 +11,6 @@ export * from "./openai.js"
 export * from "./openai-codex.js"
 export * from "./openai-codex-rate-limits.js"
 export * from "./openrouter.js"
-export * from "./poe.js"
 export * from "./requesty.js"
 export * from "./vertex.js"
 export * from "./vercel-ai-gateway.js"
@@ -26,7 +25,6 @@ import { litellmDefaultModelId } from "./lite-llm.js"
 import { mistralDefaultModelId } from "./mistral.js"
 import { openAiCodexDefaultModelId } from "./openai-codex.js"
 import { openRouterDefaultModelId } from "./openrouter.js"
-import { poeDefaultModelId } from "./poe.js"
 import { requestyDefaultModelId } from "./requesty.js"
 import { vertexDefaultModelId } from "./vertex.js"
 import { vercelAiGatewayDefaultModelId } from "./vercel-ai-gateway.js"
@@ -72,8 +70,6 @@ export function getProviderDefaultModelId(provider: ProviderName): string {
       return "" // Ollama uses dynamic model selection
     case "lmstudio":
       return "" // LMStudio uses dynamic model selection
-    case "poe":
-      return poeDefaultModelId
     case "vercel-ai-gateway":
       return vercelAiGatewayDefaultModelId
     case "anthropic":

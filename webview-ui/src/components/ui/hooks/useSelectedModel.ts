@@ -260,11 +260,6 @@ function getSelectedModel({
         info: modelInfo ? { ...lMStudioDefaultModelInfo, ...modelInfo } : undefined,
       }
     }
-    case "poe": {
-      const id = apiConfiguration.apiModelId ?? defaultModelId
-      const info = routerModels.poe?.[id]
-      return { id, info }
-    }
     case "openai-codex": {
       const id = apiConfiguration.apiModelId ?? defaultModelId
       const info = openAiCodexModels[id as keyof typeof openAiCodexModels]

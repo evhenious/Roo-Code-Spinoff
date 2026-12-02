@@ -29,7 +29,6 @@ const rawHandler: MessageHandler = async (ctx, message) => {
         requesty: {},
         ollama: {},
         lmstudio: {},
-        poe: {},
       }
 
   const safeGetModels = async (options: any): Promise<ModelRecord> => {
@@ -72,21 +71,6 @@ const rawHandler: MessageHandler = async (ctx, message) => {
     candidates.push({
       key: "litellm",
       options: { provider: "litellm", apiKey: litellmApiKey, baseUrl: litellmBaseUrl },
-    })
-  }
-
-  // Poe is conditional on apiKey
-  const poeApiKey = apiConfiguration.poeApiKey || message?.values?.poeApiKey
-  const poeBaseUrl = apiConfiguration.poeBaseUrl || message?.values?.poeBaseUrl
-
-  if (poeApiKey) {
-    if (message?.values?.poeApiKey || message?.values?.poeBaseUrl) {
-      await flushModels({ provider: "poe", apiKey: poeApiKey, baseUrl: poeBaseUrl }, true)
-    }
-
-    candidates.push({
-      key: "poe",
-      options: { provider: "poe", apiKey: poeApiKey, baseUrl: poeBaseUrl },
     })
   }
 

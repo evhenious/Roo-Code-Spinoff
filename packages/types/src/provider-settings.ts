@@ -26,7 +26,7 @@ export const DEFAULT_CONSECUTIVE_MISTAKE_LIMIT = 3
  * Dynamic provider requires external API calls in order to get the model list.
  */
 
-export const dynamicProviders = ["openrouter", "vercel-ai-gateway", "litellm", "requesty", "poe"] as const
+export const dynamicProviders = ["openrouter", "vercel-ai-gateway", "litellm", "requesty"] as const
 
 export type DynamicProvider = (typeof dynamicProviders)[number]
 
@@ -241,11 +241,6 @@ const deepSeekSchema = apiModelIdProviderModelSchema.extend({
   deepSeekApiKey: z.string().optional(),
 })
 
-const poeSchema = apiModelIdProviderModelSchema.extend({
-  poeApiKey: z.string().optional(),
-  poeBaseUrl: z.string().optional(),
-})
-
 const minimaxSchema = apiModelIdProviderModelSchema.extend({
   minimaxBaseUrl: z
     .union([z.literal("https://api.minimax.io/v1"), z.literal("https://api.minimaxi.com/v1")])
@@ -298,7 +293,6 @@ export const providerSettingsSchemaDiscriminated = z.discriminatedUnion("apiProv
   openAiNativeSchema.merge(z.object({ apiProvider: z.literal("openai-native") })),
   mistralSchema.merge(z.object({ apiProvider: z.literal("mistral") })),
   deepSeekSchema.merge(z.object({ apiProvider: z.literal("deepseek") })),
-  poeSchema.merge(z.object({ apiProvider: z.literal("poe") })),
   minimaxSchema.merge(z.object({ apiProvider: z.literal("minimax") })),
   requestySchema.merge(z.object({ apiProvider: z.literal("requesty") })),
   fakeAiSchema.merge(z.object({ apiProvider: z.literal("fake-ai") })),
@@ -323,7 +317,6 @@ export const providerSettingsSchema = z.object({
   ...openAiNativeSchema.shape,
   ...mistralSchema.shape,
   ...deepSeekSchema.shape,
-  ...poeSchema.shape,
   ...minimaxSchema.shape,
   ...requestySchema.shape,
   ...fakeAiSchema.shape,
@@ -391,7 +384,6 @@ export const modelIdKeysByProvider: Record<TypicalProvider, ModelIdKey> = {
   mistral: "apiModelId",
   minimax: "apiModelId",
   deepseek: "apiModelId",
-  poe: "apiModelId",
   requesty: "requestyModelId",
   baseten: "apiModelId",
   litellm: "litellmModelId",
@@ -484,7 +476,6 @@ export const MODELS_BY_PROVIDER: Record<
   baseten: { id: "baseten", label: "Baseten", models: Object.keys(basetenModels) },
 
   // Dynamic providers; models pulled from remote APIs.
-  poe: { id: "poe", label: "Poe", models: [] },
   litellm: { id: "litellm", label: "LiteLLM", models: [] },
   openrouter: { id: "openrouter", label: "OpenRouter", models: [] },
   requesty: { id: "requesty", label: "Requesty", models: [] },
