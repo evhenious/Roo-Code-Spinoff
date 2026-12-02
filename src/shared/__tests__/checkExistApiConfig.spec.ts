@@ -51,7 +51,6 @@ describe("checkExistKey", () => {
       geminiApiKey: undefined,
       openAiNativeApiKey: undefined,
       deepSeekApiKey: undefined,
-      moonshotApiKey: undefined,
       mistralApiKey: undefined,
       requestyApiKey: undefined,
     }

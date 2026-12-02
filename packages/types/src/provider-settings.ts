@@ -8,7 +8,6 @@ import {
   deepSeekModels,
   geminiModels,
   mistralModels,
-  moonshotModels,
   openAiCodexModels,
   openAiNativeModels,
   vertexModels,
@@ -87,7 +86,6 @@ export const providerNames = [
   "gemini",
   "gemini-cli",
   "mistral",
-  "moonshot",
   "minimax",
   "openai-compatible",
   "openai-codex",
@@ -248,13 +246,6 @@ const poeSchema = apiModelIdProviderModelSchema.extend({
   poeBaseUrl: z.string().optional(),
 })
 
-const moonshotSchema = apiModelIdProviderModelSchema.extend({
-  moonshotBaseUrl: z
-    .union([z.literal("https://api.moonshot.ai/v1"), z.literal("https://api.moonshot.cn/v1")])
-    .optional(),
-  moonshotApiKey: z.string().optional(),
-})
-
 const minimaxSchema = apiModelIdProviderModelSchema.extend({
   minimaxBaseUrl: z
     .union([z.literal("https://api.minimax.io/v1"), z.literal("https://api.minimaxi.com/v1")])
@@ -308,7 +299,6 @@ export const providerSettingsSchemaDiscriminated = z.discriminatedUnion("apiProv
   mistralSchema.merge(z.object({ apiProvider: z.literal("mistral") })),
   deepSeekSchema.merge(z.object({ apiProvider: z.literal("deepseek") })),
   poeSchema.merge(z.object({ apiProvider: z.literal("poe") })),
-  moonshotSchema.merge(z.object({ apiProvider: z.literal("moonshot") })),
   minimaxSchema.merge(z.object({ apiProvider: z.literal("minimax") })),
   requestySchema.merge(z.object({ apiProvider: z.literal("requesty") })),
   fakeAiSchema.merge(z.object({ apiProvider: z.literal("fake-ai") })),
@@ -334,7 +324,6 @@ export const providerSettingsSchema = z.object({
   ...mistralSchema.shape,
   ...deepSeekSchema.shape,
   ...poeSchema.shape,
-  ...moonshotSchema.shape,
   ...minimaxSchema.shape,
   ...requestySchema.shape,
   ...fakeAiSchema.shape,
@@ -400,7 +389,6 @@ export const modelIdKeysByProvider: Record<TypicalProvider, ModelIdKey> = {
   gemini: "apiModelId",
   "gemini-cli": "apiModelId",
   mistral: "apiModelId",
-  moonshot: "apiModelId",
   minimax: "apiModelId",
   deepseek: "apiModelId",
   poe: "apiModelId",
@@ -471,11 +459,6 @@ export const MODELS_BY_PROVIDER: Record<
     id: "mistral",
     label: "Mistral",
     models: Object.keys(mistralModels),
-  },
-  moonshot: {
-    id: "moonshot",
-    label: "Moonshot",
-    models: Object.keys(moonshotModels),
   },
   minimax: {
     id: "minimax",

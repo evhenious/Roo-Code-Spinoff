@@ -17,7 +17,6 @@ import {
   anthropicDefaultModelId,
   geminiDefaultModelId,
   deepSeekDefaultModelId,
-  moonshotDefaultModelId,
   mistralDefaultModelId,
   basetenDefaultModelId,
   bedrockDefaultModelId,
@@ -65,7 +64,6 @@ import {
   LMStudio,
   LiteLLM,
   Mistral,
-  Moonshot,
   Ollama,
   OpenAI,
   OpenAICompatible,
@@ -303,7 +301,6 @@ const ApiOptions = ({
         "openai-native": { field: "apiModelId", default: openAiNativeDefaultModelId },
         gemini: { field: "apiModelId", default: geminiDefaultModelId },
         deepseek: { field: "apiModelId", default: deepSeekDefaultModelId },
-        moonshot: { field: "apiModelId", default: moonshotDefaultModelId },
         minimax: { field: "apiModelId", default: minimaxDefaultModelId },
         mistral: { field: "apiModelId", default: mistralDefaultModelId },
         baseten: { field: "apiModelId", default: basetenDefaultModelId },
@@ -530,14 +527,6 @@ const ApiOptions = ({
 
           {selectedProvider === "deepseek" && (
             <DeepSeek
-              apiConfiguration={apiConfiguration}
-              setApiConfigurationField={setApiConfigurationField}
-              simplifySettings={fromWelcomeView}
-            />
-          )}
-
-          {selectedProvider === "moonshot" && (
-            <Moonshot
               apiConfiguration={apiConfiguration}
               setApiConfigurationField={setApiConfigurationField}
               simplifySettings={fromWelcomeView}

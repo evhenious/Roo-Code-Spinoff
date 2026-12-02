@@ -7,7 +7,6 @@ import {
   anthropicModels,
   bedrockModels,
   deepSeekModels,
-  moonshotModels,
   minimaxModels,
   geminiModels,
   mistralModels,
@@ -215,11 +214,6 @@ function getSelectedModel({
     case "deepseek": {
       const id = apiConfiguration.apiModelId ?? defaultModelId
       const info = deepSeekModels[id as keyof typeof deepSeekModels]
-      return { id, info }
-    }
-    case "moonshot": {
-      const id = apiConfiguration.apiModelId ?? defaultModelId
-      const info = moonshotModels[id as keyof typeof moonshotModels]
       return { id, info }
     }
     case "minimax": {

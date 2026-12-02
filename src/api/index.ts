@@ -18,7 +18,6 @@ import {
   GeminiHandler,
   OpenAiNativeHandler,
   DeepSeekHandler,
-  MoonshotHandler,
   MistralHandler,
   RequestyHandler,
   FakeAIHandler,
@@ -127,8 +126,6 @@ export function buildApiHandler(configuration: ProviderSettings): ApiHandler {
       return new OpenAiNativeHandler(options)
     case "deepseek":
       return new DeepSeekHandler(options)
-    case "moonshot":
-      return new MoonshotHandler(options)
     case "mistral":
       return new MistralHandler(options)
     case "requesty":
