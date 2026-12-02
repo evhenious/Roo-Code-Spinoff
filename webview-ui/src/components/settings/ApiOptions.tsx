@@ -17,7 +17,6 @@ import {
   geminiDefaultModelId,
   deepSeekDefaultModelId,
   mistralDefaultModelId,
-  basetenDefaultModelId,
   bedrockDefaultModelId,
   vertexDefaultModelId,
   vercelAiGatewayDefaultModelId,
@@ -56,7 +55,6 @@ import {
 
 import {
   Anthropic,
-  Baseten,
   Bedrock,
   DeepSeek,
   Gemini,
@@ -299,7 +297,6 @@ const ApiOptions = ({
         deepseek: { field: "apiModelId", default: deepSeekDefaultModelId },
         minimax: { field: "apiModelId", default: minimaxDefaultModelId },
         mistral: { field: "apiModelId", default: mistralDefaultModelId },
-        baseten: { field: "apiModelId", default: basetenDefaultModelId },
         bedrock: { field: "apiModelId", default: bedrockDefaultModelId },
         vertex: { field: "apiModelId", default: vertexDefaultModelId },
         "vercel-ai-gateway": { field: "vercelAiGatewayModelId", default: vercelAiGatewayDefaultModelId },
@@ -476,14 +473,6 @@ const ApiOptions = ({
 
           {selectedProvider === "mistral" && (
             <Mistral
-              apiConfiguration={apiConfiguration}
-              setApiConfigurationField={setApiConfigurationField}
-              simplifySettings={fromWelcomeView}
-            />
-          )}
-
-          {selectedProvider === "baseten" && (
-            <Baseten
               apiConfiguration={apiConfiguration}
               setApiConfigurationField={setApiConfigurationField}
               simplifySettings={fromWelcomeView}

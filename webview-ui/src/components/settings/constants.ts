@@ -10,7 +10,6 @@ import {
   openAiCodexModels,
   vertexModels,
   minimaxModels,
-  basetenModels,
 } from "@roo-code/types"
 
 export const MODELS_BY_PROVIDER: Partial<Record<ProviderName, Record<string, ModelInfo>>> = {
@@ -23,7 +22,6 @@ export const MODELS_BY_PROVIDER: Partial<Record<ProviderName, Record<string, Mod
   "openai-codex": openAiCodexModels,
   vertex: vertexModels,
   minimax: minimaxModels,
-  baseten: basetenModels,
 }
 
 export const PROVIDERS = [
@@ -43,5 +41,4 @@ export const PROVIDERS = [
   { value: "litellm", label: "LiteLLM", proxy: true },
   { value: "vercel-ai-gateway", label: "Vercel AI Gateway", proxy: false },
   { value: "minimax", label: "MiniMax", proxy: false },
-  { value: "baseten", label: "Baseten", proxy: false },
 ].sort((a, b) => a.label.localeCompare(b.label))

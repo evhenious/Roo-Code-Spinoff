@@ -1,5 +1,4 @@
 export * from "./anthropic.js"
-export * from "./baseten.js"
 export * from "./bedrock.js"
 export * from "./deepseek.js"
 export * from "./gemini.js"
@@ -17,7 +16,6 @@ export * from "./vercel-ai-gateway.js"
 export * from "./minimax.js"
 
 import { anthropicDefaultModelId } from "./anthropic.js"
-import { basetenDefaultModelId } from "./baseten.js"
 import { bedrockDefaultModelId } from "./bedrock.js"
 import { deepSeekDefaultModelId } from "./deepseek.js"
 import { geminiDefaultModelId } from "./gemini.js"
@@ -46,8 +44,6 @@ export function getProviderDefaultModelId(provider: ProviderName): string {
       return requestyDefaultModelId
     case "litellm":
       return litellmDefaultModelId
-    case "baseten":
-      return basetenDefaultModelId
     case "bedrock":
       return bedrockDefaultModelId
     case "vertex":

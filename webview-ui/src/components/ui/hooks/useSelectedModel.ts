@@ -14,7 +14,6 @@ import {
   openAiNativeModels,
   vertexModels,
   openAiCodexModels,
-  basetenModels,
   litellmDefaultModelInfo,
   lMStudioDefaultModelInfo,
   BEDROCK_1M_CONTEXT_MODEL_IDS,
@@ -153,11 +152,6 @@ function getSelectedModel({
       const id = getValidatedModelId(apiConfiguration.litellmModelId, routerModels.litellm, defaultModelId)
       const routerInfo = routerModels.litellm?.[id]
       return { id, info: routerInfo ?? litellmDefaultModelInfo }
-    }
-    case "baseten": {
-      const id = apiConfiguration.apiModelId ?? defaultModelId
-      const info = basetenModels[id as keyof typeof basetenModels]
-      return { id, info }
     }
     case "bedrock": {
       const id = apiConfiguration.apiModelId ?? defaultModelId

@@ -310,8 +310,6 @@
     "awsBedrock1MContextBetaDescription": "Extends context window to 1 million tokens for Claude Sonnet 4.x / Claude Opus 4.6",
     "vertex1MContextBetaLabel": "Enable 1M context window (Beta)",
     "vertex1MContextBetaDescription": "Extends context window to 1 million tokens for Claude Sonnet 4.x / Claude Opus 4.6",
-    "basetenApiKey": "Baseten API Key",
-    "getBasetenApiKey": "Get Baseten API Key",
     "deepSeekApiKey": "DeepSeek API Key",
     "getDeepSeekApiKey": "Get DeepSeek API Key",
     "minimaxApiKey": "MiniMax API Key",

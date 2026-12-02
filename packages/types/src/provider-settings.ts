@@ -3,7 +3,6 @@ import { z } from "zod"
 import { modelInfoSchema, reasoningEffortSettingSchema, verbosityLevelsSchema, serviceTierSchema } from "./model.js"
 import {
   anthropicModels,
-  basetenModels,
   bedrockModels,
   deepSeekModels,
   geminiModels,
@@ -81,7 +80,6 @@ export const providerNames = [
   ...fauxProviders,
   "anthropic",
   "bedrock",
-  "baseten",
   "deepseek",
   "gemini",
   "gemini-cli",
@@ -270,10 +268,6 @@ const vercelAiGatewaySchema = baseProviderSettingsSchema.extend({
   vercelAiGatewayModelId: z.string().optional(),
 })
 
-const basetenSchema = apiModelIdProviderModelSchema.extend({
-  basetenApiKey: z.string().optional(),
-})
-
 const defaultSchema = z.object({
   apiProvider: z.undefined(),
 })
@@ -296,7 +290,6 @@ export const providerSettingsSchemaDiscriminated = z.discriminatedUnion("apiProv
   minimaxSchema.merge(z.object({ apiProvider: z.literal("minimax") })),
   requestySchema.merge(z.object({ apiProvider: z.literal("requesty") })),
   fakeAiSchema.merge(z.object({ apiProvider: z.literal("fake-ai") })),
-  basetenSchema.merge(z.object({ apiProvider: z.literal("baseten") })),
   litellmSchema.merge(z.object({ apiProvider: z.literal("litellm") })),
   vercelAiGatewaySchema.merge(z.object({ apiProvider: z.literal("vercel-ai-gateway") })),
   defaultSchema,
@@ -320,7 +313,6 @@ export const providerSettingsSchema = z.object({
   ...minimaxSchema.shape,
   ...requestySchema.shape,
   ...fakeAiSchema.shape,
-  ...basetenSchema.shape,
   ...litellmSchema.shape,
   ...vercelAiGatewaySchema.shape,
 })
@@ -385,7 +377,6 @@ export const modelIdKeysByProvider: Record<TypicalProvider, ModelIdKey> = {
   minimax: "apiModelId",
   deepseek: "apiModelId",
   requesty: "requestyModelId",
-  baseten: "apiModelId",
   litellm: "litellmModelId",
   "vercel-ai-gateway": "vercelAiGatewayModelId",
 }
@@ -473,7 +464,6 @@ export const MODELS_BY_PROVIDER: Record<
     label: "GCP Vertex AI",
     models: Object.keys(vertexModels),
   },
-  baseten: { id: "baseten", label: "Baseten", models: Object.keys(basetenModels) },
 
   // Dynamic providers; models pulled from remote APIs.
   litellm: { id: "litellm", label: "LiteLLM", models: [] },

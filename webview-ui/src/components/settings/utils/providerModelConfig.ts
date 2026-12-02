@@ -8,7 +8,6 @@ import {
   openAiNativeDefaultModelId,
   vertexDefaultModelId,
   minimaxDefaultModelId,
-  basetenDefaultModelId,
 } from "@roo-code/types"
 
 import { MODELS_BY_PROVIDER } from "../constants"
@@ -27,7 +26,6 @@ export const PROVIDER_SERVICE_CONFIG: Partial<Record<ProviderName, ProviderServi
   "openai-native": { serviceName: "OpenAI", serviceUrl: "https://platform.openai.com" },
   vertex: { serviceName: "GCP Vertex AI", serviceUrl: "https://console.cloud.google.com/vertex-ai" },
   minimax: { serviceName: "MiniMax", serviceUrl: "https://minimax.chat" },
-  baseten: { serviceName: "Baseten", serviceUrl: "https://baseten.co" },
   ollama: { serviceName: "Ollama", serviceUrl: "https://ollama.ai" },
   lmstudio: { serviceName: "LM Studio", serviceUrl: "https://lmstudio.ai/docs" },
 }
@@ -41,7 +39,6 @@ export const PROVIDER_DEFAULT_MODEL_IDS: Partial<Record<ProviderName, string>> =
   "openai-native": openAiNativeDefaultModelId,
   vertex: vertexDefaultModelId,
   minimax: minimaxDefaultModelId,
-  baseten: basetenDefaultModelId,
 }
 
 export const getProviderServiceConfig = (provider: ProviderName): ProviderServiceConfig => {
