@@ -50,7 +50,6 @@
   "serviceFactory": {
     "openAiConfigMissing": "OpenAI configuration missing for embedder creation",
     "ollamaConfigMissing": "Ollama configuration missing for embedder creation",
-    "openAiCompatibleConfigMissing": "OpenAI Compatible configuration missing for embedder creation",
     "geminiConfigMissing": "Gemini configuration missing for embedder creation",
     "mistralConfigMissing": "Mistral configuration missing for embedder creation",
     "openRouterConfigMissing": "OpenRouter configuration missing for embedder creation",

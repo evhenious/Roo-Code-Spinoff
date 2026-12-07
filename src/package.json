@@ -454,7 +454,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
-    "@ai-sdk/openai-compatible": "^2.0.47",
+    "@ai-sdk/c": "^2.0.47",
     "@openrouter/ai-sdk-provider": "^2.1.1",
     "@roo-code/build": "workspace:^",
     "@roo-code/config-eslint": "workspace:^",
